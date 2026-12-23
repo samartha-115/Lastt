@@ -800,14 +800,22 @@ body {
   }
 
   .topbar {
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 18px;
     padding-bottom: 14px;
   }
 
+  .topbar-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
   .topbar-actions .btn {
-    padding: 8px 12px;
-    font-size: 0.88rem;
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 0.84rem;
   }
 
   .state-toolbar {
@@ -909,7 +917,7 @@ body {
   .object-label {
     font-size: 0.72rem;
     padding: 2px 7px;
-    max-width: 84px;
+    max-width: 112px;
   }
 
   .torch-assembly {
