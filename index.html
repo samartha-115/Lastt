@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shape Shifter — Minimalist Gadget</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Unified Top Bar -->
+    <header class="topbar">
+      <button id="brandHomeBtn" class="brand-btn" type="button">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Shape Shifter</span>
+      </button>
+
+      <nav class="topbar-actions" aria-label="View navigation">
+        <button id="soundToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="true" title="Toggle synthesized sound effects">Sound: ON</button>
+        <button id="navLandingBtn" class="btn btn-ghost is-active" type="button">Overview</button>
+        <button id="navAppBtn" class="btn btn-ghost" type="button">Open App</button>
+      </nav>
+    </header>
+
+    <!-- LANDING PAGE VIEW -->
+    <section id="landingView" class="landing-view" aria-label="Shape Shifter Landing Page">
+      <div class="landing-card">
+        <p class="eyebrow">22nd Century Gadget</p>
+        <h1 class="landing-title">Shape Shifter</h1>
+        <p class="landing-sentence">
+          Point the Shape Shifter torch at any object, type what you want it to become, and watch it transform in seconds.
+        </p>
+
+        <div class="landing-cta-wrap">
+          <button id="heroLaunchBtn" class="btn btn-primary btn-hero" type="button">
+            Start Shape Shifting →
+          </button>
+        </div>
+
+        <div class="landing-steps" aria-label="How it works">
+          <div class="mini-step">
+            <span class="mini-step-num">1</span>
+            <span>Turn on the torch</span>
+          </div>
+          <div class="mini-step">
+            <span class="mini-step-num">2</span>
+            <span>Point at an object</span>
+          </div>
+          <div class="mini-step">
+            <span class="mini-step-num">3</span>
+            <span>Type a new shape</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN APP SCREEN -->
+    <main id="mainView" class="main-view hidden" aria-label="Shape Shifter Main Screen">
+      <!-- State Preview Bar so Empty / Loading / Finished / Error can all be inspected -->
+      <section class="state-toolbar" aria-label="Screen state preview">
+        <span class="toolbar-label">Screen state:</span>
+        <div class="state-pills" role="tablist" aria-label="Simulation states">
+          <button class="state-pill is-active" data-state="live" type="button">Live</button>
+          <button class="state-pill" data-state="empty" type="button">Empty</button>
+          <button class="state-pill" data-state="loading" type="button">Loading</button>
+          <button class="state-pill" data-state="finished" type="button">Finished</button>
+          <button class="state-pill" data-state="error" type="button">Error</button>
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <!-- Simulation Stage Card -->
+        <section class="surface stage-surface" aria-label="Torch Simulation Stage">
+          <div class="stage-bar">
+            <div class="status-badge" id="statusBadge">
+              <span class="dot off" id="statusDot"></span>
+              <span id="statusText">Torch is off</span>
+            </div>
+
+            <div class="stage-bar-actions">
+              <button id="clearStageBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+              <button id="resetStageBtn" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="stage" id="stage" tabindex="0">
+            <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+            <svg id="beamSvg" class="beam-svg" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0066ff" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#0066ff" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <polygon id="torchBeamPoly" class="torch-beam hidden" points="0,0 0,0 0,0" fill="url(#beamGrad)" />
+            </svg>
+
+            <div id="objectsLayer" class="objects-layer"></div>
+
+            <!-- Minimalist Aimed Torch -->
+            <div id="torchAssembly" class="torch-assembly" aria-label="Shape Shifter Torch">
+              <div class="torch-body">
+                <div class="torch-grip"></div>
+                <div class="torch-collar"></div>
+                <div class="torch-head">
+                  <div id="torchLens" class="torch-lens"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- State Overlay: Empty / Loading / Finished / Error -->
+            <div id="stateOverlay" class="state-overlay hidden" role="status" aria-live="polite">
+              <div id="stateOverlayCard" class="state-card"></div>
+            </div>
+          </div>
+
+          <!-- Impossible-to-miss Primary Action Area below stage -->
+          <div class="primary-action-bar">
+            <button id="mainTorchBtn" class="btn btn-primary btn-xl" type="button" aria-pressed="false">
+              Turn Torch ON
+            </button>
+          </div>
+        </section>
+
+        <!-- Minimalist Control & Prompt Column -->
+        <aside class="side-column">
+          <!-- Target Selection & Input Card -->
+          <section class="surface control-card" aria-label="Shape Shift Prompt">
+            <h2 class="card-title">Transform Object</h2>
+
+            <div id="promptIdle" class="prompt-idle">
+              <p class="muted-copy">
+                Turn the torch <strong>ON</strong>, then point at or tap any object on the stage to select it.
+              </p>
+            </div>
+
+            <div id="promptActive" class="prompt-active hidden">
+              <p class="selected-copy">
+                Selected: <strong id="selectedObjectName">Object</strong>
+              </p>
+              <form id="morphForm" class="morph-form" novalidate>
+                <label class="field-label" for="targetInput">Which object should it become?</label>
+                <input
+                  id="targetInput"
+                  class="text-input"
+                  type="text"
+                  placeholder="e.g. Rocket, Cat, Castle"
+                  autocomplete="off"
+                />
+                <div class="form-actions">
+                  <button id="morphSubmitBtn" class="btn btn-primary btn-lg" type="submit">
+                    Shape Shift Now
+                  </button>
+                  <button id="cancelSelectBtn" class="btn btn-secondary" type="button">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+
+              <div class="chips-wrap" id="suggestionsRow" aria-label="Quick suggestions"></div>
+            </div>
+          </section>
+
+          <!-- Clean Transformation History -->
+          <section class="surface control-card" aria-label="Recent Transformations">
+            <div class="card-head">
+              <h2 class="card-title">History</h2>
+              <button id="clearLogBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+            </div>
+            <ul id="morphLog" class="history-list">
+              <li class="history-empty">No transformations yet.</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="objects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
